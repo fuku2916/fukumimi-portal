@@ -541,7 +541,7 @@ $('ocrmsg').addEventListener('click',e=>{ const b=e.target.closest('[data-act]')
   else if(act==='ok'){ const nu=OCI.filter(x=>x.how==='unk').length; if(nu&&!b.dataset.sure){ drawChk(`赤いものが、${nu}個残っています。直すか、消してください。台帳に無いお薬を、そのまま入れる時は、もう一度「確定して調べる」を押します。`); const nb=$('ocrmsg').querySelector('[data-act=ok]'); nb.dataset.sure='1'; nb.scrollIntoView({block:'center'}); return; } const q=$('q'), cur=q.value.trim(), n=OCI.length; q.value=(cur?cur+'\n':'')+OCI.map(x=>x.name).join('\n'); OCI=[]; dropPhotos();
     $('ocrmsg').innerHTML=`<p class="note">${n}個のお薬を確定しました。写真は、捨てました。</p>`; run(); const o=$('out'); if(o.scrollIntoView) o.scrollIntoView({behavior:'smooth',block:'start'}); } });
 // 本番では、写真から読む機能は出さない（文字を読む部品を、まだ院内に置いていないため）
-if(!TOOLDATA.LOCAL) $('cam').hidden=true;
+if(!TOOLDATA.LOCAL) $('cam').style.display='none';
 $('cam').addEventListener('click',()=>{ $('camf').click(); if(MACOCR===false) ocrWorker().catch(()=>{}); }); // 写しているあいだに、先に用意をはじめる
 $('txt2').addEventListener('click',()=>{ const v=$('q').value, lines=v.split(/\n+/).map(x=>x.trim()).filter(Boolean); if(!lines.length){ drawChk('上の欄に、文字を入れてから押してください。'); return; }
   const n=readLines(lines); if(n){ $('q').value=''; $('sug').innerHTML=''; } drawChk(n?'':'入れた文字からは、お薬の名前を拾えませんでした。'); $('ocrmsg').scrollIntoView({block:'start',behavior:'smooth'}); });
