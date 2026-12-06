@@ -59,6 +59,7 @@ h3.sub{font-size:16px;margin:12px 2px 6px;color:#3b4350}
   <div class="sug" id="sug"></div>
   <textarea id="q" placeholder="例：&#10;バイアスピリン&#10;ジャディアンス&#10;ディオバン" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
   <button class="big-btn sub" id="cam" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">お薬手帳を写して読む（写真は残しません）</button>
+  <p class="note" id="scanhint" style="margin:8px 2px 0">iPhone・iPad：上の欄を押して「テキストをスキャン」を選ぶと、お薬手帳の字を、カメラでそのまま入れられます。</p>
   <button class="big-btn sub" id="txt2" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">入れた文字から、お薬だけを拾う</button>
   <details class="note" style="margin-top:6px"><summary>iPhone・iPad で、カメラから文字を入れる方法</summary>上の入力欄を、長く押します。「テキストをスキャン」を押します。カメラを手帳や画面に向けて、「入力」を押します。そのあと、「入れた文字から、お薬だけを拾う」を押します。写真は、残りません。</details>
   <input type="file" id="camf" accept="image/*" capture="environment" hidden>
@@ -643,6 +644,12 @@ function suggest(){
 }
 $('q').addEventListener('input',suggest);
 $('go').onclick=run;
+// 本番では、写真を読む部品（Tesseract）の精度が足りないので、写真のボタンは出さない（2026-12-06 院長が実機で確認）。字は iPhone・iPad の読み取りで入れる
+if(!TOOLDATA.LOCAL) $('cam').style.display='none';
+// ホーム画面のボタン（ショートカット）から、読んだ字を受け取る。アドレスの # より後ろは、サーバーに送られない。受け取ったら、すぐアドレスから消す
+(function(){ const m=location.hash.match(/^#t=([\s\S]*)$/); if(!m) return; let t=''; try{ t=decodeURIComponent(m[1]); }catch(e){ t=m[1]; }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  if(t.trim()){ $('q').value=t; $('txt2').click(); } })();
 $('clr').onclick=()=>{ $('q').value=''; $('out').innerHTML=''; $('sug').innerHTML=''; OCI=[]; dropPhotos(); $('ocrmsg').innerHTML=''; $('q').focus(); };
 </script>
 <script>TOOLDATA.load([{n:'kusuri-data.js',v:8},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:1},{n:'class-data.js',v:4},{n:'kampo-num.js',v:1}]);</script>
