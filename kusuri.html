@@ -68,8 +68,7 @@ h3.sub{font-size:16px;margin:12px 2px 6px;color:#3b4350}
   <div class="sug" id="sug"></div>
   <textarea id="q" placeholder="例：&#10;バイアスピリン&#10;ジャディアンス&#10;ディオバン" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
   <button class="big-btn sub" id="cam" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">お薬手帳の写真を撮影する<small style="display:block;font-size:12px;font-weight:400;color:var(--sub)">写真は残しません</small></button>
-  <a class="big-btn sub" id="scbtn" href="#" style="display:none;width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);text-align:center;text-decoration:none;box-sizing:border-box">お薬手帳の写真を撮影する</a>
-  <p class="note" id="scanhint" style="display:none;margin:8px 2px 0">上のボタンが動かないとき：名前の欄を押す →「自動入力」→「テキストをスキャン」で、お薬手帳の字を、カメラでそのまま入れられます。入れたら、下の「文字列から薬品名だけを抽出する」を押します。</p>
+  <a class="big-btn sub" id="scbtn" href="#" style="display:none;width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);text-align:center;text-decoration:none;box-sizing:border-box">お薬手帳の写真を撮影する<small style="display:block;font-size:12px;font-weight:400;color:var(--sub)">写真は残しません</small></a>
   <button class="big-btn sub" id="hand" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">薬品名を手入力する</button>
   <button class="big-btn sub" id="txt2" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">文字列から薬品名だけを抽出する</button>
   <details class="note" style="margin-top:6px"><summary>iPhone・iPad で、カメラから文字を入れる方法</summary>上の入力欄を、長く押します。「テキストをスキャン」を押します。カメラを手帳や画面に向けて、「入力」を押します。そのあと、「文字列から薬品名だけを抽出する」を押します。写真は、残りません。</details>
@@ -695,7 +694,6 @@ if(!TOOLDATA.LOCAL) $('cam').style.display='none';
 // iPhone・iPad では、端末に入れたショートカット（名前は下のとおり。1字でも違うと動かない）を動かすボタンを出す。ショートカットが写して字を読み、#t= でこの画面に戻す
 const SC_NAME='薬品名読み取りURL検索';
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){
-  $('scanhint').style.display='';
   if(!TOOLDATA.LOCAL){ const a=$('scbtn'); a.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME); a.style.display='block'; } }
 // ホーム画面のボタン（ショートカット）から、読んだ字を受け取る。アドレスの # より後ろは、サーバーに送られない。受け取ったら、すぐアドレスから消す
 (function(){ const m=location.hash.match(/^#t=([\s\S]*)$/); if(!m) return; let t=''; try{ t=decodeURIComponent(m[1]); }catch(e){ t=m[1]; }
