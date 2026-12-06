@@ -608,7 +608,7 @@ function run(){
   let h=`<h2 class="sec">${items.length}個のお薬について、手術の前に休薬が必要かどうかを調べました</h2>
   <div class="sum"><div style="color:#c0262b">休薬が必要<b>${n.stop}</b></div><div style="color:#b45309">医師に報告する<b>${n.ask}</b></div><div style="color:#15803d">休薬の必要なし<b>${n.ok+n.out}</b></div>${n.none?`<div style="color:#4b5560">名前が見つからない<b>${n.none}</b></div>`:''}</div>`;
   h+=`<h2 class="sec">手術の前に休む薬（<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>と、くらべました）</h2>`+cards.map(c=>c[1]).join('');
-  h+=`<p class="note">当院の休薬の一覧：院内マニュアル「手術前に休む薬のリスト」（${esc(KUSURI.clinicDate)}の版）。ほかの病院の資料：${esc(KUSURI.built)}に読み取ったもの。添付文書：PMDA の一括ダウンロード（${esc(typeof SURG!=='undefined'?SURG.date:'')}版）。薬の種類：${esc(typeof KCLS!=='undefined'?KCLS.src:'')}。</p>`;
+  h+=`<p class="note">当院の休薬の一覧：院内マニュアル「手術前に休む薬のリスト」（${esc(String(KUSURI.clinicDate).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日'))} 作成）。ほかの病院の資料：${esc(KUSURI.built)}に読み取ったもの。添付文書：PMDA の一括ダウンロード（${esc(typeof SURG!=='undefined'?SURG.date:'')}版）。薬の種類：${esc(typeof KCLS!=='undefined'?KCLS.src:'')}。</p>`;
   const kc=kinkiClinic(LAST);
   h+=`<h2 class="sec">いっしょに飲んではいけない組み合わせ（併用禁忌）</h2>`;
   h+=`<h3 class="sub">入れたお薬どうし</h3>`+kinkiHtml(kk,'入れたお薬どうしでは、添付文書の「併用禁忌」に当たる組み合わせは、調べた範囲では見つかりませんでした。');
@@ -662,5 +662,5 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.use
   if(t.trim()){ $('q').value=t; $('txt2').click(); } })();
 $('clr').onclick=()=>{ $('q').value=''; $('out').innerHTML=''; $('sug').innerHTML=''; OCI=[]; dropPhotos(); $('ocrmsg').innerHTML=''; $('q').focus(); };
 </script>
-<script>TOOLDATA.load([{n:'kusuri-data.js',v:9},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:1},{n:'class-data.js',v:4},{n:'kampo-num.js',v:1}]);</script>
+<script>TOOLDATA.load([{n:'kusuri-data.js',v:10},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:1},{n:'class-data.js',v:4},{n:'kampo-num.js',v:1}]);</script>
 </body></html>
