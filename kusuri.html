@@ -121,9 +121,15 @@ function kampoRows(){ if(KROWS) return KROWS; KROWS=new Map();
   return KROWS; }
 // 入れた文字が漢方なら {f,rows} 。番号だけ（ツムラ19 など）なら {num:true} 。漢方でなければ null
 function kampoLookup(raw){ const u=raw.normalize('NFKC').replace(/\s+/g,''); const h=kampoHead(u);
-  let rest=h.rest.replace(/^(tj|kb|ek|n|sg)?[\-ー]?[0-9]+$/i,'');
-  if(h.mk&&!rest) return {num:true};
-  if(!h.mk&&/^(tj|kb|ek)[\-ー]?[0-9]+$/i.test(u)) return {num:true};
+  // 番号（識別コード）で入れたとき：ツムラ19、TJ-19、KB-19、N19 など。表は添付文書の識別コードから作ってある
+  const NUMT=(typeof KNUM!=='undefined')?KNUM.c:null;
+  let nm=h.mk?h.rest.match(/^[\-ー\/]?0*([0-9]+)$/):null, key=nm?h.mk+nm[1]:null;
+  if(!key){ const m2=u.toUpperCase().match(/^(TAITM|[A-Z]{1,3})[\-ー]?0*([0-9]+)([A-Z]?)$/); if(m2) key=(m2[1]==='TJ'?'ツムラ':m2[1])+m2[2]+m2[3]; }
+  if(key){ const hit=NUMT&&NUMT[key];
+    if(hit){ const r2=kampoLookup(hit[0].replace(/FCエキス/,'エキス')); if(r2&&r2.rows){ r2.numName=hit[0]; return r2; } }
+    if(h.mk||/^(ツムラ|KB|EK|EKT|SG|TM|TAITM|TY|FC)/.test(key)) return {num:true};
+    return null; }
+  let rest=h.rest;
   if(!/[一-龠]/.test(rest)) return null;
   rest=rest.replace(/^漢方/,'').replace(/(エキス|顆粒|細粒|錠|カプセル|[0-9]).*$/,'');
   const k=kkey(rest); if(k.length<2) return null;
@@ -133,10 +139,10 @@ function kampoLookup(raw){ const u=raw.normalize('NFKC').replace(/\s+/g,''); con
 function lookup(raw){
   let st=stem(raw), k=norm(st);
   const res={raw,st,k,clinic:[],groups:[],master:[],ing:[]};
-  if(k.length<2) return res;
   const kp=kampoLookup(raw);
-  if(kp&&kp.num){ res.kampoNum=true; return res; }
-  if(kp){ res.master=kp.rows; res.st=st=kp.f; res.k=k=norm(kp.f); res.kampo=true; }
+  if(kp&&kp.num){ res.kampoNum=true; res.k=norm(raw); return res; }
+  if(!kp&&k.length<2) return res;
+  if(kp){ res.master=kp.rows; res.st=st=kp.f; res.k=k=norm(kp.f); res.kampo=true; if(kp.numName) res.numName=kp.numName; }
   else res.master=masterHits(k);
   const ings=[...new Set(res.master.map(r=>r[2]>=0?MASTER.i[r[2]]:'').filter(Boolean))];
   res.ing=ings; const ik=ings.map(ingKey).filter(x=>x.length>=3);
@@ -193,6 +199,7 @@ function card(r,idx){
   // 「処方元に問い合わせる」＝当院の医師ではなく、その薬を出している医師に聞く（2026-12-06 院長の決定）
   const toi=cls==='ask'&&(!r.clinic.length||r.clinic.some(x=>/^処方元/.test(x.p)));
   let h=`<div class="drug ${cls}"><div>${toi?'<span class="tag t-ask">処方元に確認（医師に報告）</span>':tag}</div><h3>${esc(r.raw)}</h3>`;
+  if(r.numName) h+=`<div class="gen">番号から：${esc(r.numName)}</div>`;
   if(r.ing.length) h+=`<div class="gen">成分：${esc(r.ing.slice(0,3).join('、'))}</div>`;
   if(r.clinic.length){
     const seen=new Set();
@@ -211,7 +218,7 @@ function card(r,idx){
   }else if(r.k.length<2){
     h+=`<div class="why">名前が短すぎて、調べられません。</div>`;
   }else if(!r.master.length&&!r.groups.length){
-    h+=`<div class="rule">このお薬の名前が、見つかりませんでした。</div><div class="say">${r.kampoNum?'漢方薬は、番号ではなく、名前（例：葛根湯）で入れてください。':'名前の書きまちがいがないか、見てください。合っていれば、医師に聞きます。'}</div>`;
+    h+=`<div class="rule">このお薬の名前が、見つかりませんでした。</div><div class="say">${r.kampoNum?'この番号の漢方薬が、見つかりませんでした。番号を見直すか、名前（例：葛根湯）で入れてください。':'名前の書きまちがいがないか、見てください。合っていれば、医師に聞きます。'}</div>`;
   }else if(cls==='ok'){
     h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div><div class="why">同じ種類の薬（${esc(kc.hit[0].cls)}）が、<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>で「休薬不要」です（${esc(KCLS.src)}で、このお薬は「${esc(kc.hit[0].name)}」に入ります）。</div>`;
   }else if(r.groups.length){
@@ -392,7 +399,8 @@ function parse(v){
   const seen=new Set(), out=[];
   v.split(/[\n\r、,，]+|\s{2,}|\t/).map(x=>x.trim()).filter(Boolean).forEach(x=>{
     x=x.replace(/^[\d０-９]+[\.．)）]\s*/,'').replace(/^(Rp|ＲＰ|処方)[\.．:：]?\s*/i,'');
-    const k=norm(stem(x)); if(k.length<2||/^(1日|朝|昼|夕|毎食後|就寝前|分[1-4]|\d+日分)/.test(k)||seen.has(k)) return; seen.add(k); out.push(x); });
+    const isNum=/^(ツムラ|クラシエ|コタロー|オースギ|JPS|三和|太虎堂の?|〔?東洋〕?|本草|ジュンコウ|[A-Za-z]{1,5})\s*[\-ー\/]?\s*[0-9]+[A-Za-z]?$/.test(x.normalize('NFKC'));
+    const k=isNum?norm(x):norm(stem(x)); if(k.length<2||/^(1日|朝|昼|夕|毎食後|就寝前|分[1-4]|\d+日分)/.test(k)||seen.has(k)) return; seen.add(k); out.push(x); });
   return out;
 }
 // ---- お薬手帳を写して読む（ためし）----
@@ -628,5 +636,5 @@ $('q').addEventListener('input',suggest);
 $('go').onclick=run;
 $('clr').onclick=()=>{ $('q').value=''; $('out').innerHTML=''; $('sug').innerHTML=''; OCI=[]; dropPhotos(); $('ocrmsg').innerHTML=''; $('q').focus(); };
 </script>
-<script>TOOLDATA.load([{n:'kusuri-data.js',v:8},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:1},{n:'class-data.js',v:4}]);</script>
+<script>TOOLDATA.load([{n:'kusuri-data.js',v:8},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:1},{n:'class-data.js',v:4},{n:'kampo-num.js',v:1}]);</script>
 </body></html>
