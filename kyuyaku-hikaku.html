@@ -99,7 +99,7 @@ function draw(){
 }
 $('th').innerHTML=`<tr><th>薬（一般名／商品名）</th><th>当院</th>${COLS.map(s=>`<th>${SRC[s].url?`<a href="${esc(SRC[s].url)}" target="_blank" rel="noopener">${esc(SRC[s].short)}</a>`:esc(SRC[s].short)}</th>`).join('')}<th>ほかの機関</th><th>見立て</th></tr>`;
 $('fb').addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; cur=b.dataset.k; draw(); });
-$('lead').innerHTML=`当院が「休む」「医師に聞く」としている決まり ${rows.length}個について、公的な機関の表の日数と並べました。<span class="c-short" style="padding:0 6px;border-radius:6px">赤</span> は、当院のほうが短いもの。<span class="c-long" style="padding:0 6px;border-radius:6px">黄</span> は、当院のほうが長いもの。4つの病院の表は ${esc(D.srcRead)} に読み取り、${esc(D.srcChecked)} に全部の行（457行）を、もとの資料のページの画像と照らし直しました。`;
+$('lead').innerHTML=`当院が「休む」「医師に報告する」としている決まり ${rows.length}個について、公的な機関の表の日数と並べました。<span class="c-short" style="padding:0 6px;border-radius:6px">赤</span> は、当院のほうが短いもの。<span class="c-long" style="padding:0 6px;border-radius:6px">黄</span> は、当院のほうが長いもの。4つの病院の表は ${esc(D.srcRead)} に読み取り、${esc(D.srcChecked)} に全部の行（457行）を、もとの資料のページの画像と照らし直しました。`;
 draw();
 </script>
 <script>TOOLDATA.load([{n:'kyuyaku-list.js',v:12}]);</script>

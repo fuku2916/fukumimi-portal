@@ -49,7 +49,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function norm(s){ s=(s||'').normalize('NFKC').toLowerCase(); s=s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)); return s.replace(/[・\s ー\-—–（）()「」\[\]［］]/g,''); }
 const D=KYUYAKU, SRC=D.sources;
-const KIND={stop:'休む',ask:'医師に聞く',ok:'休まない'};
+const KIND={stop:'休む',ask:'医師に報告する',ok:'休まない'};
 // 1つの決まりを、同じ形で書く
 function ruleHtml(x,many){
   const names=x.brands.filter(b=>!b.gen&&!b.old).map(b=>b.n), olds=x.brands.filter(b=>!b.gen&&b.old).map(b=>b.n);
@@ -94,7 +94,7 @@ function draw(){
     its.sort((a,b)=>(a.cls||'んん').localeCompare(b.cls||'んん','ja')||a.gen.localeCompare(b.gen,'ja'));
     h+=`<h2 class="grp" id="g-${id}">${esc(title)}（${its.length}）</h2>${why?`<p class="gnote">${esc(why)}</p>`:''}`;
     its.forEach(e=>{ h+=card(e,SHOWN.length); SHOWN.push(e); }); });
-  $('list').innerHTML=h||'<p class="note">この名前の薬は、一覧にありません。一覧に無くても、休む薬はあります。医師に聞きます。</p>';
+  $('list').innerHTML=h||'<p class="note">この名前の薬は、一覧にありません。一覧に無くても、休む薬はあります。医師に報告してください。</p>';
   $('jump').innerHTML=k?'':D.cats.map(c=>`<a href="#g-${c[0]}">${esc(c[1])}</a>`).join('');
 }
 $('list').addEventListener('click',ev=>{ const b=ev.target.closest('button.vbadge'); if(!b) return; const slot=b.closest('.kd').querySelector('.vslot');
