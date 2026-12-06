@@ -351,6 +351,8 @@ const G_MACRO=['クラリスロマイシン','アジスロマイシン','ロキ�
 const G_QUINO=['ラスクフロキサシン','ガレノキサシン','レボフロキサシン','トスフロキサシン','シタフロキサシン','モキシフロキサシン'];
 const G_NSAID=['ロキソプロフェン','ジクロフェナク','イブプロフェン','セレコキシブ','ナプロキセン'];
 const G_METAL=['酸化マグネシウム','水酸化マグネシウム','水酸化アルミニウム','クエン酸第一鉄','フマル酸第一鉄','硫酸鉄','ピロリン酸第二鉄','クエン酸第二鉄'];
+// フェニル酢酸系・プロピオン酸系の痛み止め。よりどころ：KEGG 医薬品グループ「フェニル酢酸系抗炎症薬」DG01898、「プロピオン酸系抗炎症薬」DG01908（台帳にある薬）
+const G_NSAID_PA=['ジクロフェナク','フェルビナク','ブロムフェナク','イブプロフェン','ナプロキセン','ケトプロフェン','フルルビプロフェン','ロキソプロフェン'];
 const PICK=[
  {c:G_MACRO,p:['ワルファリン'],w:'ワーファリンの作用が強まることがあります'},
  {c:G_MACRO,p:['テオフィリン','アミノフィリン','ジゴキシン','メチルジゴキシン','カルバマゼピン','シクロスポリン','タクロリムス','コルヒチン'],w:'相手のお薬の血中濃度が上がることがあります'},
@@ -358,7 +360,10 @@ const PICK=[
  {c:G_QUINO,p:['テオフィリン','アミノフィリン'],w:'テオフィリンの作用が強まることがあります'},
  {c:G_QUINO.concat(['セフジニル']),p:G_METAL,w:'抗菌薬の効き目が落ちます。飲む時間をずらします'},
  {c:G_NSAID,p:['ワルファリン','ダビガトラン','リバーロキサバン','アピキサバン','エドキサバン'],w:'出血しやすくなります'},
- {c:G_NSAID,p:['炭酸リチウム','メトトレキサート'],w:'相手のお薬の血中濃度が上がることがあります'}
+ {c:G_NSAID,p:['炭酸リチウム','メトトレキサート'],w:'相手のお薬の血中濃度が上がることがあります'},
+ // 2026-12-06 院長の決定で追加。よりどころ：ラスビック・レボフロキサシン・ジェニナックの添付文書（併用注意）、蔵書『抗菌薬・消毒薬Q&A 第2版』p.67、『類似薬の使い分け 改訂版』p.129
+ {c:G_QUINO,p:G_NSAID_PA,w:'けいれんを起こすおそれがあります'},
+ {c:G_NSAID_PA,p:G_QUINO,w:'けいれんを起こすおそれがあります'}
 ].map(r=>({c:r.c.map(norm),p:r.p.map(norm),w:r.w}));
 const pickOf=(g,b)=>{ const cg=norm(g), bk=b.ing.map(norm).concat([b.k]); return PICK.find(r=>r.c.some(x=>cg.indexOf(x)>=0)&&r.p.some(x=>bk.some(y=>y&&y.indexOf(x)>=0))); };
 // 「マグネシウム、鉄を含有する製剤」のように、種類で書かれた相手（金属の入った薬）を当てる
@@ -366,6 +371,9 @@ const G_METAL_N=G_METAL.map(norm);
 const metalHit=(t,b)=>{ const bk=b.ing.map(norm); const m=['マグネシウム','アルミニウム','鉄'].filter(x=>bk.some(y=>G_METAL_N.some(g=>y.indexOf(g)>=0)&&y.indexOf(norm(x))>=0)); return m.some(x=>t.indexOf(x)>=0)&&/含有|制酸剤|鉄剤/.test(t); };
 // 「第Xa因子阻害剤」と種類で書かれた相手を当てる
 const G_XA=['リバーロキサバン','アピキサバン','エドキサバン'].map(norm);
+// 「フェニル酢酸系、プロピオン酸系非ステロイド性消炎鎮痛剤」と種類で書かれた相手を当てる
+const G_NSAID_PA_N=G_NSAID_PA.map(norm);
+const nsaidHit=(t,b)=>/(フェニル酢酸系|プロピオン酸系).*消炎鎮痛/.test(t)&&b.ing.map(norm).some(y=>G_NSAID_PA_N.some(g=>y.indexOf(g)>=0));
 const xaHit=(t,b)=>/第[XⅩ]a因子阻害/i.test(t)&&b.ing.map(norm).some(y=>G_XA.some(g=>y.indexOf(g)>=0));
 const FAKE={}; const fakeOf=i=>FAKE[i]||(FAKE[i]=lookup(CHUI.clinic[i].n[0]));
 function chui(list,skip){
@@ -377,7 +385,7 @@ function chui(list,skip){
     out.push({a:ent?ent.raw:cd.g+'（'+nm+'）',an:nm,b:b.raw,t:c.t,s:c.s,m:c.m,src,rev,weak,clinic:ent?0:1,heavy:!!pk,why:pk?pk.w:'',hv:b.raw,ot:ent?ent.raw:cd.g+'（'+nm+'）',otc:!ent}); };
   // 向き1：当院の薬の添付文書に、入れた薬が書かれている
   CHUI.clinic.forEach((cd,i)=>{ if(notClinic(cd.g)||!cd.ci.length) return;
-    cd.ci.forEach(c=>list.forEach(b=>{ if(hitKeys(c.k,b)||metalHit(c.t,b)||xaHit(c.t,b)) add(i,b,c,c.b,c.r,weakWhy(c.t,b)); })); });
+    cd.ci.forEach(c=>list.forEach(b=>{ if(hitKeys(c.k,b)||metalHit(c.t,b)||xaHit(c.t,b)||nsaidHit(c.t,b)) add(i,b,c,c.b,c.r,weakWhy(c.t,b)); })); });
   // 向き2：入れた薬の添付文書に、当院の薬が書かれている
   list.forEach(b=>{ const y=new Set(b.master.map(m=>m[1].slice(0,7)));
     CHUI.rev.filter(o=>o.yj7.some(c=>y.has(c))).forEach(o=>o.ci.forEach(c=>c.c.forEach(i=>{ if(notClinic(CHUI.clinic[i].g)) return; add(i,b,c,o.b,o.r,weakWhy(c.t,fakeOf(i))); }))); });
@@ -390,7 +398,7 @@ function chuiHtml(arr){
   let h=gs.map(g=>{ const nc=g.items.filter(x=>x.otc).length, ne=g.items.length-nc;
     const rows=g.items.slice().sort((p,q)=>(p.otc?1:0)-(q.otc?1:0)).map(x=>`<div class="ref"><b>${esc(x.ot)}</b><br><b>${esc(x.why)}。</b><br><span class="why">添付文書の文：${esc(x.s||'')}</span><br><span class="why">添付文書：${esc(x.src)}（${esc(x.rev)}改訂）</span></div>`).join('');
     return `<div class="kin chu"><b>併用注意</b>：${esc(g.hv)} を飲んでいる方<div class="say">${ne?`いっしょに入れた ${g.items.filter(x=>!x.otc).map(x=>esc(x.ot)).join('、')} `:''}${ne&&nc?'と、':''}${nc?`当院でよく出すお薬 ${nc}種類`:''}が、併用注意です。出すときは、医師に知らせます。</div><details${g.items.length<=4?' open':''}><summary>お薬の名前と、添付文書の文を見る（${g.items.length}件）</summary>${rows}</details></div>`; }).join('');
-  if(!gs.length) h=`<p class="note">とくに気をつける組み合わせ（マクロライド・キノロン・痛み止めと、ワーファリンなど）は、調べた範囲では見つかりませんでした。</p>`;
+  if(!gs.length) h=`<p class="note">とくに気をつける組み合わせ（マクロライド・キノロン・痛み止めと、ワーファリンなど。キノロンと痛み止め）は、調べた範囲では見つかりませんでした。</p>`;
   const hw=heavy.filter(x=>x.weak); if(hw.length) lw.push(...hw);
   if(light.length) h+=`<details class="kinweak"><summary>添付文書の「併用注意」は、ほかに ${light.length}件あります（押すと開きます）</summary>${light.map(x=>`<div class="ref"><b>${esc(x.a)} と ${esc(x.b)}</b><br>${esc(x.s||'')}<br><span class="why">添付文書：${esc(x.src)}（${esc(x.rev)}改訂）</span></div>`).join('')}</details>`;
   if(lw.length) h+=`<details class="kinweak"><summary>成分の名前は同じですが、剤型がちがうもの（${lw.length}件）</summary>${lw.map(x=>`<div class="ref"><b>${esc(x.a)} と ${esc(x.b)}</b><br>${esc(x.weak)}</div>`).join('')}</details>`;
