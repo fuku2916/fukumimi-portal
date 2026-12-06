@@ -109,11 +109,35 @@ function classify(p){
   if(/医師の指示|主治医|相談/.test(p)&&!/日|時間|週|当日|前日/.test(p.replace(/医師の指示.*/,''))) return 'ask';
   return 'stop';
 }
+// ---- 漢方：会社の名前が無くても、むずかしい字でも、処方の名前で台帳を引く ----
+// 台帳は「芎→きゅう」「芩→ごん」などと、かなで書いてある。字のゆれ（龍・竜、蓮・連）もそろえる
+const KFIX=[[/芎/g,'きゅう'],[/薏/g,'よく'],[/芩/g,'ごん'],[/茹/g,'じょ'],[/蔯/g,'ちん'],[/龍/g,'竜'],[/蓮/g,'連'],[/己/g,'已']];
+const kkey=f=>{ let t=f.normalize('NFKC'); KFIX.forEach(x=>{ t=t.replace(x[0],x[1]); }); return norm(t); };
+let KROWS=null;
+function kampoRows(){ if(KROWS) return KROWS; KROWS=new Map();
+  MASTER.r.forEach(r=>{ const n=r[0].normalize('NFKC'), i=n.indexOf('エキス'); if(i<2) return;
+    const m=KMAK.find(x=>n.indexOf(x)===0); if(!m) return; const f=n.slice(m.length,i); if(!/[一-龠]/.test(f)) return;
+    const k=kkey(f); if(!KROWS.has(k)) KROWS.set(k,[]); KROWS.get(k).push({mk:m.replace(/[〔〕の]/g,''),f,r}); });
+  return KROWS; }
+// 入れた文字が漢方なら {f,rows} 。番号だけ（ツムラ19 など）なら {num:true} 。漢方でなければ null
+function kampoLookup(raw){ const u=raw.normalize('NFKC').replace(/\s+/g,''); const h=kampoHead(u);
+  let rest=h.rest.replace(/^(tj|kb|ek|n|sg)?[\-ー]?[0-9]+$/i,'');
+  if(h.mk&&!rest) return {num:true};
+  if(!h.mk&&/^(tj|kb|ek)[\-ー]?[0-9]+$/i.test(u)) return {num:true};
+  if(!/[一-龠]/.test(rest)) return null;
+  rest=rest.replace(/^漢方/,'').replace(/(エキス|顆粒|細粒|錠|カプセル|[0-9]).*$/,'');
+  const k=kkey(rest); if(k.length<2) return null;
+  const M=kampoRows(); let es=M.get(k)||M.get(k+'料')||(/料$/.test(k)&&M.get(k.slice(0,-1)))||null; if(!es) return null;
+  const mine=h.mk?es.filter(e=>e.mk===h.mk):[]; const use=mine.length?mine:es;
+  return {f:use[0].f,rows:use.map(e=>e.r).slice(0,40)}; }
 function lookup(raw){
-  const st=stem(raw), k=norm(st);
+  let st=stem(raw), k=norm(st);
   const res={raw,st,k,clinic:[],groups:[],master:[],ing:[]};
   if(k.length<2) return res;
-  res.master=masterHits(k);
+  const kp=kampoLookup(raw);
+  if(kp&&kp.num){ res.kampoNum=true; return res; }
+  if(kp){ res.master=kp.rows; res.st=st=kp.f; res.k=k=norm(kp.f); res.kampo=true; }
+  else res.master=masterHits(k);
   const ings=[...new Set(res.master.map(r=>r[2]>=0?MASTER.i[r[2]]:'').filter(Boolean))];
   res.ing=ings; const ik=ings.map(ingKey).filter(x=>x.length>=3);
   const hit=(keys)=>keys.some(x=>x===k||(k.length>=3&&(x.indexOf(k)===0||k.indexOf(x)===0)));
@@ -187,7 +211,7 @@ function card(r,idx){
   }else if(r.k.length<2){
     h+=`<div class="why">名前が短すぎて、調べられません。</div>`;
   }else if(!r.master.length&&!r.groups.length){
-    h+=`<div class="rule">このお薬の名前が、見つかりませんでした。</div><div class="say">名前の書きまちがいがないか、見てください。合っていれば、医師に聞きます。</div>`;
+    h+=`<div class="rule">このお薬の名前が、見つかりませんでした。</div><div class="say">${r.kampoNum?'漢方薬は、番号ではなく、名前（例：葛根湯）で入れてください。':'名前の書きまちがいがないか、見てください。合っていれば、医師に聞きます。'}</div>`;
   }else if(cls==='ok'){
     h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div><div class="why">同じ種類の薬（${esc(kc.hit[0].cls)}）が、<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>で「休薬不要」です（${esc(KCLS.src)}で、このお薬は「${esc(kc.hit[0].name)}」に入ります）。</div>`;
   }else if(r.groups.length){
