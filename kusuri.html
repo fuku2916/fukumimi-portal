@@ -16,10 +16,19 @@ textarea#q{width:100%;min-height:150px;font:inherit;font-size:19px;line-height:1
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
 .sum div{background:#fff;border-radius:14px;padding:10px 10px;font-size:14px;font-weight:800;white-space:nowrap;line-height:1.3;display:flex;align-items:center;justify-content:space-between}
 .sum b{font-size:26px;margin-left:4px}
+.sum2{margin-top:-4px}
+.sum2 a{background:#fff;border-radius:14px;padding:8px 10px;font-size:14px;font-weight:800;line-height:1.3;display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:#4b5560;border:2px solid #d5dbe1}
+.sum2 a small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.sum2 a.on-kin{color:#fff;background:#c0262b;border-color:#c0262b}.sum2 a.on-chu{color:#5b3a00;background:#fde68a;border-color:#f59e0b}
+.sum2 a.on-kin small{color:#fff}.sum2 a.on-chu small{color:#5b3a00}
+#sec-kinki,#sec-chui{scroll-margin-top:76px}
 .drug{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;border-left:10px solid #9aa3ad}
 .drug.stop{border-color:#e5484d}.drug.ask{border-color:#f59e0b}.drug.ok{border-color:#22a55b}.drug.none{border-color:#9aa3ad}
 .drug h3{font-size:20px;margin:0 0 2px}
 .drug .gen{font-size:13px;color:var(--sub);margin-bottom:6px}
+.drug .what{font-size:16px;line-height:1.5;margin:1px 0}
+.drug .what .src{font-size:12px;color:var(--sub);font-weight:400}
+.drug .gen+.what{margin-top:-2px}
 .tag{display:inline-block;font-size:13px;font-weight:800;color:#fff;border-radius:8px;padding:2px 8px;margin-right:6px;vertical-align:middle}
 .t-stop{background:#e5484d}.t-ask{background:#d97706}.t-ok{background:#22a55b}.t-none{background:#6b7480}.t-out{background:#3f8f8a}
 .drug.out{border-color:#22a55b}
@@ -58,11 +67,12 @@ h3.sub{font-size:16px;margin:12px 2px 6px;color:#3b4350}
   <p class="note"><a href="kyuyaku-ichiran.html" style="display:inline-block;background:#fff;border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">📋 手術の前に、当院で休む薬の一覧を見る</a></p>
   <div class="sug" id="sug"></div>
   <textarea id="q" placeholder="例：&#10;バイアスピリン&#10;ジャディアンス&#10;ディオバン" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-  <button class="big-btn sub" id="cam" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">お薬手帳を写して読む（写真は残しません）</button>
-  <a class="big-btn sub" id="scbtn" href="#" style="display:none;width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);text-align:center;text-decoration:none;box-sizing:border-box">お薬手帳を写して読む</a>
-  <p class="note" id="scanhint" style="display:none;margin:8px 2px 0">上のボタンが動かないとき：名前の欄を押す →「自動入力」→「テキストをスキャン」で、お薬手帳の字を、カメラでそのまま入れられます。入れたら、下の「入れた文字から、お薬だけを拾う」を押します。</p>
-  <button class="big-btn sub" id="txt2" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">入れた文字から、お薬だけを拾う</button>
-  <details class="note" style="margin-top:6px"><summary>iPhone・iPad で、カメラから文字を入れる方法</summary>上の入力欄を、長く押します。「テキストをスキャン」を押します。カメラを手帳や画面に向けて、「入力」を押します。そのあと、「入れた文字から、お薬だけを拾う」を押します。写真は、残りません。</details>
+  <button class="big-btn sub" id="cam" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">お薬手帳の写真を撮影する<small style="display:block;font-size:12px;font-weight:400;color:var(--sub)">写真は残しません</small></button>
+  <a class="big-btn sub" id="scbtn" href="#" style="display:none;width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);text-align:center;text-decoration:none;box-sizing:border-box">お薬手帳の写真を撮影する</a>
+  <p class="note" id="scanhint" style="display:none;margin:8px 2px 0">上のボタンが動かないとき：名前の欄を押す →「自動入力」→「テキストをスキャン」で、お薬手帳の字を、カメラでそのまま入れられます。入れたら、下の「文字列から薬品名だけを抽出する」を押します。</p>
+  <button class="big-btn sub" id="hand" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">薬品名を手入力する</button>
+  <button class="big-btn sub" id="txt2" style="width:100%;margin-top:8px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)">文字列から薬品名だけを抽出する</button>
+  <details class="note" style="margin-top:6px"><summary>iPhone・iPad で、カメラから文字を入れる方法</summary>上の入力欄を、長く押します。「テキストをスキャン」を押します。カメラを手帳や画面に向けて、「入力」を押します。そのあと、「文字列から薬品名だけを抽出する」を押します。写真は、残りません。</details>
   <input type="file" id="camf" accept="image/*" capture="environment" hidden>
   <div id="ocrprog" aria-live="polite"></div>
   <div id="ocrmsg"></div>
@@ -174,6 +184,25 @@ function kclsOf(r){ if(typeof KCLS==='undefined') return {hit:[],known:false}; K
   parts.forEach(s=>{ const ks=[norm(s).replace(/[〔〕、,：:]/g,''),ingKey(s)]; let ok=false;
     ks.forEach(k=>{ if(KCLS.hit[k]){ KCLS.hit[k].forEach(i=>idx.add(i)); ok=true; } else if(KNOWN.has(k)) ok=true; }); if(!ok) all=false; });
   return {hit:[...idx].map(i=>KCLS.risk[i]).filter(x=>x.ex.length), known:all}; }
+// 何の薬か（大きな分け方）と、薬の種類。成分の次に出す（2026-12-07 院長の指示）。
+// よりどころ：KEGG 医薬品グループの大見出しと、すぐ上のグループ。KEGG に無い薬は、国の薬効分類名。添付文書の「薬効分類名」も、そのまま出す
+function whatOf(r){ const o={a:[],g:[],pm:'',by:''};
+  if(typeof KCLS==='undefined') return o;
+  if(KCLS.what){ const A=new Set(), Gs=new Set();
+    r.ing.slice(0,3).flatMap(s=>s.split(/[・／\/]/)).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+      const k1=norm(s).replace(/[〔〕、,：:]/g,''), w=KCLS.what[k1]||KCLS.what[ingKey(s)]||KCLS.what[k1.replace(/遺伝子組換エ$/,'')];
+      if(w){ w[0].forEach(i=>A.add(KCLS.wn[i])); w[1].forEach(i=>Gs.add(KCLS.wn[i])); } });
+    o.a=[...A].slice(0,3); o.g=[...Gs].slice(0,3); if(o.a.length) o.by='kegg'; }
+  if(!o.a.length&&r.cls&&r.cls.names.length){ o.a=r.cls.names.slice(0,2); o.by='kuni'; }
+  if(KCLS.pm&&KCLS.pm.s&&r.master.length){ const oral=r.master.filter(m=>{const v=parseInt(m[1].slice(4,7),10);return v>=1&&v<=399;}), cnt=new Map();
+    (oral.length?oral:r.master).forEach(m=>{ const y=m[1]; let i=KCLS.pm.y[y]; if(i===undefined) i=KCLS.pm.y7[y.slice(0,7)]; if(i!==undefined) cnt.set(i,(cnt.get(i)||0)+1); });
+    const top=[...cnt].sort((x,y)=>y[1]-x[1])[0]; if(top) o.pm=KCLS.pm.s[top[0]]; }
+  return o; }
+function whatHtml(r){ const w=whatOf(r); let h='';
+  if(w.a.length) h+=`<div class="what">何の薬：<b>${esc(w.a.join('、'))}</b>${w.by==='kuni'?'<span class="src">（国の薬効分類）</span>':''}</div>`;
+  if(w.g.length) h+=`<div class="what">薬の種類：<b>${esc(w.g.join('、'))}</b></div>`;
+  if(w.pm) h+=`<div class="gen">添付文書の薬効分類名：${esc(w.pm)}</div>`;
+  return h; }
 function card(r,idx){
   let cls='none', head='';
   const sg=surgOf(r), kc=kclsOf(r);
@@ -203,17 +232,19 @@ function card(r,idx){
   let h=`<div class="drug ${cls}"><div>${toi?'<span class="tag t-ask">処方元に確認（医師に報告）</span>':tag}</div><h3>${esc(r.raw)}</h3>`;
   if(r.numName) h+=`<div class="gen">番号から：${esc(r.numName)}</div>`;
   if(r.ing.length) h+=`<div class="gen">成分：${esc(r.ing.slice(0,3).join('、'))}</div>`;
+  h+=whatHtml(r);
   if(r.clinic.length){
     const seen=new Set();
     r.clinic.slice(0,4).forEach(x=>{ const key=x.p+'|'+x.r; if(seen.has(key)) return; seen.add(key);
       const kd=classify(x.p);
       if(kd==='ok') h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div>${x.msg?`<div class="say">${esc(x.msg)}</div>`:''}`;
-      else if(/^処方元/.test(x.p)) h+=`<div class="rule">処方元の医師に確認が必要です。医師に報告してください。</div>${x.msg?`<div class="say"><b>${esc(x.msg)}</b></div>`:''}<div class="why">処方元への問い合わせは、医師が手紙を書いて行います。</div>`;
-      else if(kd==='ask') h+=`<div class="rule">休むかどうか、いつから休むかは、医師が決めます。医師に報告してください。</div>${/^医師の指示$/.test(x.p.trim())?'':`<div class="say">当院の休薬の一覧の書き方：${esc(x.p)}</div>`}`;
+      else if(/^処方元/.test(x.p)) h+=`<div class="rule">休薬が必要かどうか、処方医に確認する必要があります。</div>${x.msg?`<div class="say"><b>${esc(x.msg)}</b></div>`:''}<div class="why">処方元への問い合わせは、医師が手紙を書いて行います。</div>`;
+      else if(kd==='ask') h+=`<div class="rule">休薬が必要かどうか、処方医に確認する必要があります。</div>`;
       else h+=`<div class="rule">手術の前に、このお薬を休みます。</div><div class="say">休む期間：<b>${esc(x.p)}</b></div>${x.msg?`<div class="say">${esc(x.msg)}</div>`:''}`;
       if(kd!=='ok'&&x.r&&x.r!=='—') h+=`<div class="say">休まないと心配なこと：<b>${esc(x.r)}</b>${WHY(x.r)}</div>`;
-      if(x.ref&&x.ref.length) h+=`<details><summary>よりどころ（${x.ref.length}）</summary>${x.ref.map(t=>`<div class="why">・${esc(t)}</div>`).join('')}</details>`;
-      h+=`<div class="why">当院の休薬の一覧の行：${esc(x.n)}${x.g&&x.g!=='—'?'（'+esc(x.g)+'）':''}</div>`; });
+      // 一覧のどの行に当たったかは、よりどころ。ふだんは、たたんでおく（2026-12-07 院長の指示）
+      const gname=x.g&&x.g!=='—'?x.g.replace(/[（(]\d{4}年\d+月に追加[）)]/g,''):'';
+      h+=`<details><summary>出典</summary><div class="why">・<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>の「${esc(gname||x.n)}」の行に、当たります。${gname?'<br>　この行のお薬：'+esc(x.n):''}${kd==='ask'&&!/^処方元/.test(x.p)&&!/^医師の指示$/.test(x.p.trim())?'<br>　一覧の書き方：'+esc(x.p):''}</div>${(x.ref||[]).map(t=>`<div class="why">・${esc(t)}</div>`).join('')}</details>`; });
     if(r.by==='cls') h+=`<div class="match">※名前では見つからず、同じ種類の薬の行を出しています。</div>`;
     if(r.by==='ing') h+=`<div class="match">※名前では見つからず、同じ成分の薬の行を出しています。</div>`;
     if(sg.length) h+=`<div class="why">添付文書の記述（${esc(sg[0].s)}）：「${esc(sg[0].t)}」（${esc(sg[0].b)}、${esc(sg[0].r)}改訂）</div>`;
@@ -224,24 +255,24 @@ function card(r,idx){
   }else if(cls==='ok'){
     h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div><div class="why">同じ種類の薬（${esc(kc.hit[0].cls)}）が、<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>で「休薬不要」です（${esc(KCLS.src)}で、このお薬は「${esc(kc.hit[0].name)}」に入ります）。</div>`;
   }else if(r.groups.length){
-    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には載っていませんが、ほかの病院の休薬の表には載っています。処方元の医師に確認が必要です。医師に報告してください。</div>`;
+    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には載っていませんが、ほかの病院の休薬の表には載っています。休薬が必要かどうか、処方医に確認する必要があります。</div>`;
     const w=r.groups[0].rows.filter(x=>x.p).slice(0,3);
     if(w.length) h+=`<div class="say">ほかの病院の例：${w.map(x=>esc((SRC[x.s]||{}).short||x.s)+'「<b>'+esc(x.p)+'</b>」').join('、')}</div>`;
   }else if(sg.length){
-    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には載っていませんが、このお薬の添付文書に、手術についての注意が書いてあります。処方元の医師に確認が必要です。医師に報告してください。</div>`
+    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には載っていませんが、このお薬の添付文書に、手術についての注意が書いてあります。休薬が必要かどうか、処方医に確認する必要があります。</div>`
       +sg.map(x=>`<div class="say">添付文書（${esc(x.s)}）：「<b>${esc(x.t)}</b>」<span class="why">${esc(x.b)}、${esc(x.r)}改訂</span></div>`).join('');
   }else if(kc.hit.length){
     const k0=kc.hit[0];
-    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には、載っていません。ただ、同じ種類の薬（${esc(k0.cls)}）が、一覧にあります。処方元の医師に確認が必要です。医師に報告してください。</div>
+    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には、載っていません。ただ、同じ種類の薬（${esc(k0.cls)}）が、一覧にあります。休薬が必要かどうか、処方医に確認する必要があります。</div>
       <div class="say">一覧にある、同じ種類の薬の例：${k0.ex.slice(0,3).map(x=>esc(x.g)+'「<b>'+esc(x.p)+'</b>」').join('、')}</div>
-      <details><summary>「同じ種類」のよりどころ</summary><div class="why">${k0.name.indexOf('腫瘍用薬')===0?'国が付けている薬の番号（薬効分類）で、このお薬は「腫瘍用薬」に入ります。当院の一覧では、抗がん剤は「処方元の医師に確認（医師に報告する）」です。':esc(KCLS.src)+'で、このお薬は「'+esc(k0.name)+'」に入ります。'+esc(KCLS.got)+' に取った写しで調べています。'}このお薬の添付文書には、手術についての注意は見つかりませんでした。</div></details>`;
+      <details><summary>「同じ種類」の出典</summary><div class="why">${k0.name.indexOf('腫瘍用薬')===0?'国が付けている薬の番号（薬効分類）で、このお薬は「腫瘍用薬」に入ります。当院の一覧では、抗がん剤は「処方元の医師に確認（医師に報告する）」です。':esc(KCLS.src)+'で、このお薬は「'+esc(k0.name)+'」に入ります。'+esc(KCLS.got)+' に取った写しで調べています。'}このお薬の添付文書には、手術についての注意は見つかりませんでした。</div></details>`;
   }else if(kc.known){
     h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div>
       <div class="why"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>にも、ほかの4つの病院の休薬の表にも、載っていません。</div>
       <div class="why">添付文書に、手術についての注意は見つかりませんでした。同じ種類の薬も、一覧にありません（${esc(KCLS.src)}で調べました）。気になるときは、医師に報告してください。</div>`;
   }else if(r.cls.risk.length){
     const ex=esc(r.cls.risk.slice(0,3).join('、')), cn=esc(r.cls.names.join('／'));
-    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には、載っていません。${r.cls.wide?'念のため、処方元の医師に確認が必要です。医師に報告してください。':'ただ、近い仲間の薬が、一覧にあるかもしれません。処方元の医師に確認が必要です。医師に報告してください。'}</div>
+    h+=`<div class="rule"><a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>には、載っていません。${r.cls.wide?'念のため、休薬が必要かどうか、処方医に確認する必要があります。':'ただ、近い仲間の薬が、一覧にあるかもしれません。休薬が必要かどうか、処方医に確認する必要があります。'}</div>
       <details><summary>機械が、そう考えたわけ</summary><div class="why">国が付けている薬の番号（薬効分類）で、このお薬は「${cn}」に入ります。同じ番号の薬が、一覧にあります（${ex}）。<br>国の分け方は、医師の考える分け方（抗ロイコトリエン薬、など）より、大まかです。はたらきが同じとは、かぎりません。</div></details>`;
   }else{
     h+=`<div class="rule">手術の前でも、このお薬を休む必要はありません。</div>
@@ -343,7 +374,7 @@ function kinkiHtml(arr,emptyMsg,word,cls){
     const names=n>1?`<div class="say">お薬の名前：${g.items.map(i=>esc(i.an)).join('、')}</div>`:'';
     const srcs=[]; g.items.forEach(i=>{ if(!srcs.some(o=>o.src===i.src)) srcs.push(i); });
     const src=srcs.map(i=>`<div class="why">添付文書（${esc(i.src)}、${esc(i.rev)}改訂）の「${word}」の欄：${esc(i.t)}</div>`).join('');
-    return `<div class="${cls}"><b>${word}</b>：${head}${names}<div class="say">${esc(x.s||'')}</div><div class="why">${esc(x.m||'')}</div>${x.cls?`<div class="why"><b>種類で当てたものです。</b>添付文書は、相手を薬の名前ではなく、「${esc(x.cls)}」という種類で書いています。${[...new Set(g.items.map(i=>i.clsWho))].map(esc).join('、')} がこの種類に入る、というのは、${KCSRC(x.cls)?'次のよりどころによります：'+esc(KCSRC(x.cls))+'。':'この道具の表による判断で、まだ、よりどころの資料がありません。処方元の医師に確認が必要です。医師に報告してください。'}</div>`:''}<details><summary>もとの添付文書の文を見る（${srcs.length}件）</summary>${src}</details></div>`; }).join('');
+    return `<div class="${cls}"><b>${word}</b>：${head}${names}<div class="say">${esc(x.s||'')}</div><div class="why">${esc(x.m||'')}</div>${x.cls?`<div class="why"><b>種類で当てたものです。</b>添付文書は、相手を薬の名前ではなく、「${esc(x.cls)}」という種類で書いています。${[...new Set(g.items.map(i=>i.clsWho))].map(esc).join('、')} がこの種類に入る、というのは、${KCSRC(x.cls)?'次の出典によります：'+esc(KCSRC(x.cls))+'。':'この道具の表による判断で、まだ、出典の資料がありません。処方元の医師に確認が必要です。医師に報告してください。'}</div>`:''}<details><summary>もとの添付文書の文を見る（${srcs.length}件）</summary>${src}</details></div>`; }).join('');
   if(!gs.length) h=`<p class="note">${emptyMsg}</p>`;
   if(weak.length) h+=`<details class="kinweak"><summary>成分の名前は同じですが、剤型がちがうもの（${weak.length}件）</summary><p class="note">${word}に当たらない見こみですが、ここでは決めていません。気になるときは、医師・薬剤師に聞きます。</p>${weak.map(x=>`<div class="ref"><b>${esc(x.clinic?x.an:x.a)} と ${esc(x.b)}</b><br>${esc(x.weak)}<br>添付文書：${esc(x.src)}（${esc(x.rev)}改訂）</div>`).join('')}</details>`;
   return h;
@@ -592,6 +623,8 @@ $('ocrmsg').addEventListener('click',e=>{ const b=e.target.closest('[data-act]')
     $('ocrmsg').innerHTML=`<p class="note">${n}個のお薬を確定しました。写真は、捨てました。</p>`; run(); const o=$('out'); if(o.scrollIntoView) o.scrollIntoView({behavior:'smooth',block:'start'}); } });
 // 本番では、写真から読む機能は出さない（文字を読む部品を、まだ院内に置いていないため）
 $('cam').addEventListener('click',()=>{ $('camf').click(); if(MACOCR===false) ocrWorker().catch(()=>{}); }); // 写しているあいだに、先に用意をはじめる
+// 「薬品名を手入力する」＝上の入力欄に、文字を打てるようにする。「文字列から薬品名だけを抽出する」は、欄に文字があるときだけ出す（2026-12-07 院長の指示）
+$('hand').addEventListener('click',()=>{ const q=$('q'); q.scrollIntoView({behavior:'smooth',block:'center'}); q.focus(); });
 $('txt2').addEventListener('click',()=>{ const v=$('q').value, lines=v.split(/\n+/).map(x=>x.trim()).filter(Boolean); if(!lines.length){ drawChk('上の欄に、文字を入れてから押してください。'); return; }
   const n=readLines(lines); if(n){ $('q').value=''; $('sug').innerHTML=''; } drawChk(n?'':'入れた文字からは、お薬の名前を拾えませんでした。'); $('ocrmsg').scrollIntoView({block:'start',behavior:'smooth'}); });
 $('camf').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -605,21 +638,29 @@ function run(){
   const cards=LAST.map((r,i)=>{ const c=card(r,i); const m=c.match(/class="drug (\w+)"/); n[m[1]]++; return [m[1],c]; });
   const order={stop:0,ask:1,none:2,out:3,ok:3}; cards.sort((a,b)=>order[a[0]]-order[b[0]]);
   const kk=kinki(LAST);
-  let h=`<h2 class="sec">${items.length}個のお薬について、手術の前に休薬が必要かどうかを調べました</h2>
-  <div class="sum"><div style="color:#c0262b">休薬が必要<b>${n.stop}</b></div><div style="color:#b45309">医師に報告する<b>${n.ask}</b></div><div style="color:#15803d">休薬の必要なし<b>${n.ok+n.out}</b></div>${n.none?`<div style="color:#4b5560">名前が見つからない<b>${n.none}</b></div>`:''}</div>`;
-  h+=`<h2 class="sec">手術の前に休む薬（<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>と、くらべました）</h2>`+cards.map(c=>c[1]).join('');
-  h+=`<p class="note">当院の休薬の一覧：院内マニュアル「手術前に休む薬のリスト」（${esc(String(KUSURI.clinicDate).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日'))} 作成）。ほかの病院の資料：${esc(KUSURI.built)}に読み取ったもの。添付文書：PMDA の一括ダウンロード（${esc(typeof SURG!=='undefined'?SURG.date:'')}版）。薬の種類：${esc(typeof KCLS!=='undefined'?KCLS.src:'')}。</p>`;
+  // 併用禁忌・併用注意も、先に調べておく。件数を上の枠に出して、押すとその欄へ動く（2026-12-07 院長の指示）
   const kc=kinkiClinic(LAST);
-  h+=`<h2 class="sec">いっしょに飲んではいけない組み合わせ（併用禁忌）</h2>`;
-  h+=`<h3 class="sub">入れたお薬どうし</h3>`+kinkiHtml(kk,'入れたお薬どうしでは、添付文書の「併用禁忌」に当たる組み合わせは、調べた範囲では見つかりませんでした。');
-  h+=`<h3 class="sub">当院でよく出すお薬と、入れたお薬</h3>`+kinkiHtml(kc,`当院でよく出すお薬（${KINKI.clinic.filter(c=>!notClinic(c.g)).length}種類）との間では、調べた範囲では見つかりませんでした。`);
   const skip=new Set(kk.map(x=>[x.a,x.b].sort().join('|')).concat(kc.map(x=>x.g+'|'+x.b)));
   const ch=chui(LAST,skip);
-  h+=`<h2 class="sec">気をつけて使う組み合わせ（併用注意）</h2>`;
-  h+=`<p class="note">当院でよく出すお薬と、入れたお薬の組み合わせだけを調べています。<b>他院のお薬どうしの併用注意は、調べていません。</b>「併用注意」は、「気をつければ、いっしょに使える」という意味です。</p>`+chuiHtml(ch);
+  const hk1=kinkiHtml(kk,'入れたお薬どうしでは、添付文書の「併用禁忌」に当たる組み合わせは、調べた範囲では見つかりませんでした。');
+  const hk2=kinkiHtml(kc,`当院でよく出すお薬（${KINKI.clinic.filter(c=>!notClinic(c.g)).length}種類）との間では、調べた範囲では見つかりませんでした。`);
+  const hch=chuiHtml(ch);
+  // 件数は、枠の数ではなく、組み合わせの数（ワーファリンと当院の薬7種類なら、7）。たたんである分（剤型ちがい、ほかの併用注意）は数えない
+  const nKin=kk.filter(x=>!x.weak).length+kc.filter(x=>!x.weak).length, nChu=ch.filter(x=>x.heavy&&!x.weak).length;
+  let h=`<h2 class="sec">${items.length}個のお薬について調べました</h2>
+  <div class="sum"><div style="color:#c0262b">周術期の休薬が必要<b>${n.stop}</b></div><div style="color:#b45309">医師に報告する<b>${n.ask}</b></div><div style="color:#15803d">休薬の必要なし<b>${n.ok+n.out}</b></div>${n.none?`<div style="color:#4b5560">名前が見つからない<b>${n.none}</b></div>`:''}</div>
+  <div class="sum sum2"><a href="#sec-kinki" class="${nKin?'on-kin':'zero'}"><span>併用禁忌<small>押すと、下へ動きます</small></span><b>${nKin}</b></a><a href="#sec-chui" class="${nChu?'on-chu':'zero'}"><span>併用注意<small>押すと、下へ動きます</small></span><b>${nChu}</b></a></div>`;
+  h+=`<h2 class="sec">手術の前に休む薬（<a href="kyuyaku-ichiran.html">当院の休薬の一覧</a>と、くらべました）</h2>`+cards.map(c=>c[1]).join('');
+  h+=`<p class="note">当院の休薬の一覧：院内マニュアル「手術前に休む薬のリスト」（${esc(String(KUSURI.clinicDate).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日'))} 作成）。ほかの病院の資料：${esc(KUSURI.built)}に読み取ったもの。添付文書：PMDA の一括ダウンロード（${esc(typeof SURG!=='undefined'?SURG.date:'')}版）。何の薬・薬の種類：${esc(typeof KCLS!=='undefined'?KCLS.src:'')}の大見出しと、グループの名前（KEGG に無い薬は、国の薬効分類）。薬効分類名：添付文書に書いてあるまま。</p>`;
+  h+=`<h2 class="sec" id="sec-kinki">いっしょに飲んではいけない組み合わせ（併用禁忌）</h2>`;
+  h+=`<h3 class="sub">入れたお薬どうし</h3>`+hk1;
+  h+=`<h3 class="sub">当院でよく出すお薬と、入れたお薬</h3>`+hk2;
+  h+=`<h2 class="sec" id="sec-chui">気をつけて使う組み合わせ（併用注意）</h2>`;
+  h+=`<p class="note">当院でよく出すお薬と、入れたお薬の組み合わせだけを調べています。<b>他院のお薬どうしの併用注意は、調べていません。</b>「併用注意」は、「気をつければ、いっしょに使える」という意味です。</p>`+hch;
   h+=`<p class="note">もとのデータ：PMDAの添付文書（${esc(KINKI.date)}に取ったもの）の「併用禁忌」「併用注意」の欄。<b>「見つかりませんでした」は、「安全です」という意味ではありません。</b>「MAO阻害剤」のように、薬の種類で書かれたものは、当てられないことがあります。最後は、医師と薬剤師が確かめます。</p>`;
 
   $('out').innerHTML=h;
+  $('out').querySelectorAll('.sum2 a').forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.getAttribute('href').slice(1)); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); });
   $('out').scrollIntoView({behavior:'smooth',block:'start'});
 }
 // ---- よく調べるお薬を、候補の上に出す ----
@@ -662,5 +703,5 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.use
   if(t.trim()){ $('q').value=t; $('txt2').click(); } })();
 $('clr').onclick=()=>{ $('q').value=''; $('out').innerHTML=''; $('sug').innerHTML=''; OCI=[]; dropPhotos(); $('ocrmsg').innerHTML=''; $('q').focus(); };
 </script>
-<script>TOOLDATA.load([{n:'kusuri-data.js',v:10},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:2},{n:'class-data.js',v:4},{n:'kampo-num.js',v:1}]);</script>
+<script>TOOLDATA.load([{n:'kusuri-data.js',v:10},{n:'kinki-data.js',v:2},{n:'chui-data.js',v:3},{n:'surg-data.js',v:2},{n:'class-data.js',v:5},{n:'kampo-num.js',v:1}]);</script>
 </body></html>

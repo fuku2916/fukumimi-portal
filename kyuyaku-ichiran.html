@@ -61,7 +61,7 @@ function ruleHtml(x,many){
 }
 function verHtml(e){
   let h='<div class="vbox">';
-  if(e.ref&&e.ref.length) h+=`<div class="why" style="margin-bottom:6px"><b>この決まりのよりどころ（2026年12月6日 院長の決定）</b>${e.ref.map(t=>'<br>・'+esc(t)).join('')}</div>`;
+  if(e.ref&&e.ref.length) h+=`<div class="why" style="margin-bottom:6px"><b>この決まりの出典（2026年12月6日 院長の決定）</b>${e.ref.map(t=>'<br>・'+esc(t)).join('')}</div>`;
   if(e.ver&&e.ver.length){
     h+=`<div class="why" style="margin-bottom:6px">次の機関の休薬の表に、載っています（${esc(D.srcRead)}に読み取り、${esc(D.srcChecked)}に全部の行を資料と照らし直したもの）。日数は、機関によってちがいます。</div>`;
     const by={}; e.ver.forEach(v=>{ (by[v.s]=by[v.s]||[]).push(v); });
