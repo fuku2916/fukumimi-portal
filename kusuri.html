@@ -343,7 +343,7 @@ function kinkiHtml(arr,emptyMsg,word,cls){
   return h;
 }
 // ---- 併用注意（当院でよく出す薬と、入れた薬の組み合わせだけ）----
-// 仮：カルテによく出てくるが、当院が出す薬ではなさそうなもの（他院の薬として書かれている）。先生に確かめてもらう
+// カルテによく出てくるが、当院からは処方しない薬（他院の薬として書かれている）。2026-12-06 院長に確認済み
 const NOT_CLINIC=['アムロジピン','ロスバスタチン','レボチロキシン','アスピリン','アトルバスタチン'].map(norm);
 const notClinic=g=>{ const k=norm(g); return NOT_CLINIC.some(x=>k.indexOf(x)===0); };
 // 黄色で目立たせる組み合わせ（案。院長が決める）。これに当たらない併用注意は、折りたたむ
@@ -415,11 +415,12 @@ function parse(v){
 // ---- お薬手帳を写して読む（ためし）----
 // 流れ：写す → 文字を読む → 台帳と照らして候補を出す → 人が手帳と見くらべて直す・消す・足す → 確定 → 調べる
 // 写した画像は、この画面の中だけで読む。外には送らない。保存もしない。確定か、やめた時に捨てる。
-// 読み取りの部品（Tesseract.js）は、今は外の置き場から読みこんでいる。本番では、院内の置き場に置きかえる。
-const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+// 読み取りの部品（Tesseract.js 5.1.1）は、このページと同じ置き場（vendor/tess/）から読みこむ。外の置き場は使わない（2026-12-06）
+const OCR_DIR=new URL('vendor/tess/',location.href).href;
+const OCR_SRC=OCR_DIR+'tesseract.min.js';
 let OCRW=null, STEMS=null, OCI=[], OCP=[];
 function loadScript(u){ return new Promise((ok,ng)=>{ const e=document.createElement('script'); e.src=u; e.onload=ok; e.onerror=()=>ng(new Error('読み取りの部品を読みこめませんでした')); document.head.appendChild(e); }); }
-function ocrWorker(){ if(!OCRW) OCRW=(async()=>{ if(!window.Tesseract) await loadScript(OCR_SRC); return Tesseract.createWorker('jpn',1,{logger:m=>{ if(PROG) PROG(m); }}); })().catch(e=>{ OCRW=null; throw e; }); return OCRW; }
+function ocrWorker(){ if(!OCRW) OCRW=(async()=>{ if(!window.Tesseract) await loadScript(OCR_SRC); return Tesseract.createWorker('jpn',1,{workerPath:OCR_DIR+'worker.min.js',corePath:OCR_DIR,langPath:OCR_DIR,gzip:true,logger:m=>{ if(PROG) PROG(m); }}); })().catch(e=>{ OCRW=null; throw e; }); return OCRW; }
 // ---- 進みぐあいを、画面に出す ----
 let PROG=null, PTIMER=null;
 const PSTEP=[[/core/,'読み取りの部品を、取りに行っています'],[/traineddata/,'日本語のデータを、取りに行っています（はじめの1回だけ、長くかかります）'],[/initializ/,'読み取りの用意をしています'],[/recogniz/,'写真の字を、読んでいます']];
@@ -513,7 +514,7 @@ function candsOf(line,force){
 }
 function addItem(d){ if(!d) return false; const k=norm(d.name); if(OCI.some(x=>norm(x.name)===k)) return false; OCI.push(d); return true; }
 // 院内の Mac に写真を送って、文字だけを受け取る。Mac が無い所では null を返し、端末の中で読む
-let MACOCR=null;
+let MACOCR=TOOLDATA.LOCAL?null:false; // 本番（院外の置き場）では、写真をどこにも送らない。端末の中だけで読む
 async function macOcr(blob){ if(MACOCR===false) return null;
   const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),45000);
   try{ const r=await fetch('ocr',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob,signal:ac.signal,cache:'no-store'});
@@ -584,7 +585,6 @@ $('ocrmsg').addEventListener('click',e=>{ const b=e.target.closest('[data-act]')
   else if(act==='ok'){ const nu=OCI.filter(x=>x.how==='unk').length; if(nu&&!b.dataset.sure){ drawChk(`赤いものが、${nu}個残っています。直すか、消してください。台帳に無いお薬を、そのまま入れる時は、もう一度「確定して調べる」を押します。`); const nb=$('ocrmsg').querySelector('[data-act=ok]'); nb.dataset.sure='1'; nb.scrollIntoView({block:'center'}); return; } const q=$('q'), cur=q.value.trim(), n=OCI.length; q.value=(cur?cur+'\n':'')+OCI.map(x=>x.name).join('\n'); OCI=[]; dropPhotos();
     $('ocrmsg').innerHTML=`<p class="note">${n}個のお薬を確定しました。写真は、捨てました。</p>`; run(); const o=$('out'); if(o.scrollIntoView) o.scrollIntoView({behavior:'smooth',block:'start'}); } });
 // 本番では、写真から読む機能は出さない（文字を読む部品を、まだ院内に置いていないため）
-if(!TOOLDATA.LOCAL) $('cam').style.display='none';
 $('cam').addEventListener('click',()=>{ $('camf').click(); if(MACOCR===false) ocrWorker().catch(()=>{}); }); // 写しているあいだに、先に用意をはじめる
 $('txt2').addEventListener('click',()=>{ const v=$('q').value, lines=v.split(/\n+/).map(x=>x.trim()).filter(Boolean); if(!lines.length){ drawChk('上の欄に、文字を入れてから押してください。'); return; }
   const n=readLines(lines); if(n){ $('q').value=''; $('sug').innerHTML=''; } drawChk(n?'':'入れた文字からは、お薬の名前を拾えませんでした。'); $('ocrmsg').scrollIntoView({block:'start',behavior:'smooth'}); });
