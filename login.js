@@ -63,7 +63,7 @@
 
   // ── 本番 ──（HB＝hb.js。このファイルより後に読みこまれるので、ページが読み終わってから動く）
   whenBody(async()=>{
-    if(!window.HB) return;
+    if(typeof HB==='undefined') return;   // hb.js の HB は const なので、window.HB では見えない
     if(await HB.ready){ goBack(); return; }
     overlay(async(id,pw)=>{
       if(!id.trim()||!pw) throw new Error('ID とパスワードを入れてください');
