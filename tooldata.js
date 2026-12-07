@@ -18,6 +18,20 @@ window.TOOLDATA=(function(){
   function say(html){ if(!box){ box=document.createElement('div'); box.className='hint'; box.style.cssText='margin:12px 0;padding:14px;background:#fff;border-radius:14px;line-height:1.7';
       const w=document.querySelector('.wrap')||document.body; w.insertBefore(box,w.firstChild); }
     if(html===null){ box.remove(); box=null; } else box.innerHTML=html; }
+  let st=null;   // ログインのあとの、つなぎ先と、その人の番号
+  async function one(f){
+    const key=st.uid+'|'+f.n; let c=await cget(key);
+    if(!c||c.v!==f.v){
+      const r=await st.db.storage.from(BUCKET).download(f.n);
+      if(r.error) throw new Error(f.n+'：'+(r.error.message||'読みこめませんでした'));
+      c={v:f.v,t:await r.data.text()}; cput(key,c);
+    }
+    addText(c.t);
+  }
+  // あとから足すデータ（用法・用量など。開いたときにだけ読む）。load のあとで呼ぶ。読めたら true
+  async function more(files){
+    try{ for(const f of files){ if(LOCAL) await addSrc(f.n+'?v='+f.v); else{ if(!st) return false; await one(f); } } return true; }catch(e){ return false; }
+  }
   async function load(files){
     try{
       if(LOCAL){ for(const f of files) await addSrc(f.n+'?v='+f.v); }
@@ -27,21 +41,13 @@ window.TOOLDATA=(function(){
         if(!window.HB) await addSrc('hb.js?v=8');
         if(!(await HB.ready)){ cdrop();
           say('🔑 <b>HUKU BASE にログインすると使えます</b><br>このスマホ（パソコン）で HUKU BASE にログインしてから、もう一度この画面を開いてください。<br><a class="big-btn" href="'+LOGIN+'" style="display:block;text-align:center;margin-top:10px;padding:12px;text-decoration:none">HUKU BASE でログインする</a>'); return false; }
-        const uid=await HB.uid();
-        for(const f of files){
-          const key=uid+'|'+f.n; let c=await cget(key);
-          if(!c||c.v!==f.v){
-            const r=await HB.db.storage.from(BUCKET).download(f.n);
-            if(r.error) throw new Error(f.n+'：'+(r.error.message||'読みこめませんでした'));
-            c={v:f.v,t:await r.data.text()}; cput(key,c);
-          }
-          addText(c.t);
-        }
+        st={db:HB.db,uid:await HB.uid()};
+        for(const f of files) await one(f);
         say(null);
       }
       const m=document.getElementById('main-code'); if(m) addText(m.textContent);
       return true;
     }catch(e){ say('⚠️ データを読みこめませんでした。電波のよい所で、もう一度開いてください。<br><small>'+String(e.message||e).replace(/</g,'&lt;')+'</small>'); return false; }
   }
-  return {load,LOCAL};
+  return {load,more,LOCAL};
 })();
