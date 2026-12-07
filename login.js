@@ -33,7 +33,7 @@
     const inp='display:block;width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:12px;border:2px solid #cfd6dc;border-radius:12px;margin-top:4px';
     const ov=document.createElement('div'); ov.id='loginOv';
     ov.style.cssText='position:fixed;inset:0;z-index:99;background:#EAF3EC;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto';
-    ov.innerHTML='<form id="loginForm" style="background:#fff;border-radius:20px;padding:22px 18px;width:100%;max-width:380px;box-shadow:0 2px 8px rgba(0,0,0,.12)">'
+    ov.innerHTML='<form id="loginForm" style="box-sizing:border-box;background:#fff;border-radius:20px;padding:22px 18px;width:100%;max-width:380px;box-shadow:0 2px 8px rgba(0,0,0,.12)">'
       +'<h1 style="font-size:24px;margin:0 0 6px">ログイン</h1>'
       +'<p style="margin:0 0 10px;line-height:1.6">'+(back?'ログインすると、もとの画面に戻ります。':'ここで1回ログインすると、どのアプリも使えます。')+'</p>'
       +'<label style="display:block;font-weight:700;margin-top:8px">ID<input id="lgId" autocomplete="username" autocapitalize="off" style="'+inp+'"></label>'
