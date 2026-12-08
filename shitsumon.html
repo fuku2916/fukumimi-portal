@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>マニュアルの質問票</title>
+<style>
+:root{--bg:#eef3ef;--card:#fff;--fg:#1d2621;--sub:#5d6b63;--line:#d6dfd9;--accent:#1f6f54;--ok:#1d7a3e;--okbg:#e7f6ec;--ng:#b42318;
+--ctx:#f6f7f6;--hint:#7a5300;--warn:#b26b00;
+--f:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:17px;line-height:1.7;-webkit-text-size-adjust:100%;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.3rem;margin:4px 0 0;line-height:1.5}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+label.t{display:block;font-weight:800;margin:14px 0 6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--fg)}
+textarea{min-height:120px;line-height:1.6;resize:vertical;display:block}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--accent)}
+textarea::placeholder{color:#9aa3a0}
+.btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:15px;margin-top:14px;cursor:pointer;background:var(--accent);color:#fff}
+.err{color:var(--ng);font-weight:700;margin-top:10px}
+.bar{background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800}
+.bar .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bar .who{font-size:16px}.bar .cnt{font-size:15px;white-space:nowrap}
+.prog{height:8px;background:#fff;border-radius:4px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:#3fb27f;transition:width .3s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1 1 auto;font:inherit;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--fg);cursor:pointer;white-space:nowrap}
+.tabs button.on{border-color:var(--accent);background:var(--okbg);color:var(--accent)}
+.lab{font-size:.85rem;font-weight:800;color:var(--sub);margin-bottom:-8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.q.done{border-color:#9fd3b4}
+.qh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.no{font-weight:800;color:var(--accent)}
+.aud{font-size:.8rem;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 10px}
+.sec{font-size:.85rem;color:var(--sub)}
+.tt{font-weight:800;flex-basis:100%}
+.qt{margin:0;font-size:1.05rem;font-weight:700}
+.ctx{background:var(--ctx);border-radius:10px;padding:8px 12px;font-size:.93rem}
+.ctx b{display:block;font-size:.8rem;color:var(--sub)}
+.hint{font-size:.88rem;color:var(--hint)}
+.ans{display:flex;flex-direction:column;gap:6px}
+.ansrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st{font-size:.88rem;font-weight:700;color:var(--sub);min-height:1.4em;flex:1}
+.st.ok{color:var(--ok)}.st.ng{color:var(--ng)}.st.wait{color:var(--warn)}
+.acts{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.chip{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:7px 12px;cursor:pointer}
+.save{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:10px 20px;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.save.wait{background:var(--warn)}
+details.others{font-size:.9rem;color:var(--sub)}
+details.others summary{cursor:pointer;font-weight:700}
+.oa{background:#eef5fd;border-radius:10px;padding:8px 12px;margin-top:6px;color:#1c4f8a;white-space:pre-wrap;overflow-wrap:anywhere}
+.oa b{display:block;font-size:.8rem}
+.empty{text-align:center;color:var(--sub);padding:24px 8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2621;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;z-index:6;max-width:calc(100% - 32px);text-align:center}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<main id="app"><div class="box">読み込み中…</div></main>
+<div id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://hwctwbnzjjdllqsmlvqm.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3Y3R3Ym56ampkbGxxc21sdnFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NzkzMDQsImV4cCI6MjA5NjQ1NTMwNH0.quP2UmR59c1ULUgZkqaq0kzeD8VlOY3cKH4ZaZJwtf0', {auth:{persistSession:false}});
+const AUTO_MS = 60000;   // 1分ごとに自動で保存する
+const ls = { get(k){ try { return localStorage.getItem('mq_'+k) || '' } catch(e){ return '' } }, set(k,v){ try { localStorage.setItem('mq_'+k, v) } catch(e){} } };
+const old = (k) => { try { return localStorage.getItem('kosei_'+k) || localStorage.getItem('tensaku_'+k) || '' } catch(e){ return '' } };
+const S = { code: ls.get('code') || old('code'), name: ls.get('name') || old('name'), qs: [], aud: ls.get('aud') || 'all', tab: 'todo', ok: false };
+let pend = {}; try { pend = JSON.parse(ls.get('pending') || '{}') } catch(e){}   // まだサーバーに届いていない答え（書きかけもふくむ）
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('#app');
+const hhmm = (d) => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
+const mdhm = (d) => new Date(d).toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
+function normName(v){ return String(v || '').replace(/[\s　]+/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)) }
+let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2500) }
+
+// ================= はじめの画面 =================
+function startView(msg){
+  app.innerHTML = `<h1>📝 マニュアルの質問票</h1>
+  <div class="box">
+    <div>院内マニュアルを直しています。「今、実際にどうしているか」が分からない所を、教えてください。<br>
+    自分の仕事の質問だけで、かまいません。分からない質問は、とばしてください。<br>
+    答えは、<b>「保存」を押したとき</b>と、<b>1分ごとに自動で</b>保存されます。途中でやめても大丈夫です。</div>
+    <label class="t" for="code">① 合言葉</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.code)}" placeholder="お知らせした合言葉">
+    <label class="t" for="name">② お名前</label>
+    <div style="font-size:.95rem;margin-bottom:6px">ひらがなでフルネームを入れてください。</div>
+    <input type="text" id="name" autocomplete="off" value="${esc(S.name)}" placeholder="例：ふくみみ はなこ">
+    <div class="err" id="err">${esc(msg || '')}</div>
+    <button class="btn" id="go">はじめる</button>
+  </div>`;
+  $('#go').onclick = async () => {
+    const code = $('#code').value.trim(), nm = normName($('#name').value);
+    $('#err').textContent = '';
+    if (!code) { $('#err').textContent = '合言葉を入れてください。'; return }
+    if (!nm) { $('#err').textContent = 'お名前を、ひらがなでフルネームで入れてください。'; return }
+    if (!/^[ぁ-ゟー]+$/.test(nm)) { $('#err').textContent = 'お名前は、ひらがなで入れてください（漢字やローマ字は使えません）。'; return }
+    S.code = code; S.name = nm; ls.set('code', code); ls.set('name', nm);
+    await load();
+  };
+}
+async function load(){
+  app.innerHTML = '<div class="box">質問を読みこんでいます…</div>';
+  const { data, error } = await db.rpc('mq_list', { p_code: S.code, p_reviewer: S.name });
+  if (error) return startView(error.message.includes('合言葉') ? '合言葉がちがいます。もう一度たしかめてください。' : '通信できませんでした。電波のよいところで、もう一度押してください。');
+  S.ok = true;
+  S.qs = data.map((q) => { const p = pend[q.no]; const m = q.mine || {}; return { ...q, body: p ? p.body : (m.body || ''), saved: m.body || '', at: m.at } });
+  listView(); flush();
+}
+const answered = (q) => !!(q.body || '').trim();
+const dirty = (q) => (q.body || '').trim() !== (q.saved || '').trim();
+
+// ================= 質問の一覧 =================
+function listView(){
+  const auds = [...new Set(S.qs.map((q) => q.aud))];
+  if (S.aud !== 'all' && !auds.includes(S.aud)) S.aud = 'all';
+  const inAud = S.qs.filter((q) => S.aud === 'all' || q.aud === S.aud);
+  const n = inAud.filter(answered).length, all = inAud.length;
+  const shown = inAud.filter((q) => S.tab === 'all' || q._keep || (S.tab === 'todo' ? !answered(q) : (!answered(q) && !(q.others || []).length)));
+  app.innerHTML = `<div class="bar"><div class="row"><span class="who">${esc(S.name)} さん</span><span class="cnt" id="cnt">${n} / ${all} 問に答えました</span></div><div class="prog"><i id="pg" style="width:${all ? n / all * 100 : 0}%"></i></div></div>
+  <div class="box" style="font-size:.95rem">「今、実際にどうしているか」を、そのまま書いてください。マニュアルに書いてあることと、ちがっていても、かまいません。<br>
+  患者さんの名前や、スタッフの名前は、書かないでください。</div>
+  <div class="lab">だれへの質問か</div>
+  <div class="tabs" id="auds"><button data-a="all" class="${S.aud === 'all' ? 'on' : ''}">全部（${S.qs.length}）</button>${auds.map((a) => `<button data-a="${esc(a)}" class="${S.aud === a ? 'on' : ''}">${esc(a)}（${S.qs.filter((q) => q.aud === a).length}）</button>`).join('')}</div>
+  <div class="tabs" id="tabs"><button data-t="todo" class="${S.tab === 'todo' ? 'on' : ''}">自分がまだ</button><button data-t="none" class="${S.tab === 'none' ? 'on' : ''}">だれも答えていない</button><button data-t="all" class="${S.tab === 'all' ? 'on' : ''}">すべて</button></div>
+  ${shown.map(card).join('') || '<div class="box empty">🎉 ここには、まだの質問はありません。ありがとうございました！<br>「すべて」で、答えを見直せます。</div>'}`;
+  app.querySelectorAll('#auds button').forEach((b) => b.onclick = () => { collect(); S.aud = b.dataset.a; ls.set('aud', S.aud); S.qs.forEach((q) => delete q._keep); listView(); scrollTo(0, 0) });
+  app.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { collect(); S.tab = b.dataset.t; S.qs.forEach((q) => delete q._keep); listView(); scrollTo(0, 0) });
+  app.querySelectorAll('.q').forEach(bind);
+}
+function card(q){
+  const os = q.others || [];
+  return `<div class="q ${answered(q) && !dirty(q) ? 'done' : ''}" data-no="${q.no}">
+    <div class="qh"><span class="no">質問 ${q.no}</span><span class="aud">${esc(q.aud)}</span><span class="sec">${esc(q.sec || '')}</span><span class="tt">${esc(q.title)}</span></div>
+    <p class="qt">${esc(q.question)}</p>
+    <div class="ans">
+      <textarea aria-label="質問${q.no}の答え" placeholder="ここに答えを書いてください">${esc(q.body)}</textarea>
+      <div class="ansrow"><span class="st ${stCls(q)}" data-st>${stText(q)}</span>
+        <span class="acts"><button class="chip" data-dk type="button">わからない</button><button class="save ${dirty(q) ? 'wait' : ''}" data-save type="button">💾 保存</button></span></div>
+    </div>
+    ${q.hint ? `<div class="hint">${esc(q.hint)}</div>` : ''}
+    ${q.ctx ? `<div class="ctx"><b>なぜ聞くか</b>${esc(q.ctx)}</div>` : ''}
+    ${os.length ? `<details class="others"><summary>ほかの人の答え（${os.length}件）</summary>${os.map((o) => `<div class="oa"><b>${esc(o.who)} さん（${mdhm(o.at)}）</b>${esc(o.body)}</div>`).join('')}</details>` : ''}
+  </div>`;
+}
+function stText(q){
+  if (dirty(q)) return '書きかけです（1分ごとに自動で保存します）';
+  if (q.at && answered(q)) return `✔ 保存しました（${hhmm(q.at)}）`;
+  return '';
+}
+function stCls(q){ return dirty(q) ? 'wait' : (q.at && answered(q) ? 'ok' : '') }
+function paint(q, text, cls){
+  const el = app.querySelector(`.q[data-no="${q.no}"]`);
+  if (el) {
+    const st = $('[data-st]', el); st.textContent = text ?? stText(q); st.className = 'st ' + (cls ?? stCls(q));
+    el.classList.toggle('done', answered(q) && !dirty(q));
+    $('[data-save]', el).classList.toggle('wait', dirty(q));
+  }
+  const inAud = S.qs.filter((x) => S.aud === 'all' || x.aud === S.aud), n = inAud.filter(answered).length;
+  const c = $('#cnt'); if (c) c.textContent = `${n} / ${inAud.length} 問に答えました`; const pg = $('#pg'); if (pg) pg.style.width = `${inAud.length ? n / inAud.length * 100 : 0}%`;
+}
+function bind(el){
+  const q = S.qs.find((x) => x.no === +el.dataset.no), ta = $('textarea', el);
+  ta.oninput = () => { q.body = ta.value; q._keep = true; stash(q); paint(q) };
+  $('[data-save]', el).onclick = async () => {
+    q.body = ta.value; q._keep = true; stash(q);
+    if (!dirty(q) && !pend[q.no]) { toast('✔ もう保存されています'); return }
+    paint(q, '保存しています…', '');
+    const failed = await flush([q.no]);
+    toast(failed ? '⚠ 電波が弱く、まだ保存できていません。自動でやり直します' : '✔ 保存しました');
+  };
+  $('[data-dk]', el).onclick = () => { if (ta.value.trim() && !confirm('書いてある答えを「わからない」に書きかえますか？')) return; ta.value = 'わからない'; ta.oninput(); $('[data-save]', el).click() };
+}
+// 画面に出ている欄の中身を、全部ひろう
+function collect(){ app.querySelectorAll('.q').forEach((el) => { const q = S.qs.find((x) => x.no === +el.dataset.no), ta = $('textarea', el); if (q && ta && ta.value !== (q.body || '')) { q.body = ta.value; stash(q) } }) }
+
+// ================= 保存（ボタン・1分ごとの自動・やり直しつき） =================
+function keep(){ ls.set('pending', JSON.stringify(pend)) }
+// 書きかけを、この端末にも残す（電波がなくても、ページを閉じても消えないように）
+function stash(q){ if (dirty(q)) pend[q.no] = { body: q.body || '' }; else delete pend[q.no]; keep() }
+let busy = false;
+async function flush(only){
+  if (!S.ok) return 0;
+  if (busy) { await new Promise((r) => setTimeout(r, 400)); if (busy) return 0 }
+  busy = true; let failed = 0;
+  try {
+    for (const no of Object.keys(pend)) {
+      if (only && !only.includes(+no)) continue;
+      const p = pend[no], q = S.qs.find((x) => x.no === +no);
+      const { data, error } = await db.rpc('mq_save', { p_code: S.code, p_reviewer: S.name, p_no: +no, p_body: p.body });
+      if (error) {
+        failed++;
+        if (q) paint(q, error.message.includes('合言葉') ? '⚠ 合言葉が変わりました。ページを開きなおしてください' : '⚠ まだ保存できていません（電波が戻ると自動で保存します）', 'ng');
+        continue;
+      }
+      if (q) { q.saved = p.body; q.at = data }
+      // 保存中にさらに書き足していたら、残しておく（次の自動保存で送る）
+      if (pend[no] && pend[no].body === p.body) delete pend[no];
+      if (q) paint(q, dirty(q) ? null : (answered(q) ? `✔ 保存しました（${hhmm(data)}）` : '答えを消しました'), dirty(q) ? null : 'ok');
+    }
+  } finally { busy = false; keep() }
+  return failed;
+}
+// 1分ごとに、書きかけを自動で保存する
+setInterval(() => { collect(); if (Object.keys(pend).length) flush() }, AUTO_MS);
+addEventListener('online', () => flush());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { collect(); flush() } });
+addEventListener('pagehide', () => { collect(); flush() });
+
+if (S.code && S.name) load(); else startView();
+</script>
+</body></html>
