@@ -68,7 +68,12 @@ const old = (k) => { try { return localStorage.getItem('kosei_'+k) || localStora
 // 名前は、タブを閉じたら忘れる（院内の共用パソコンで、前の人の名前のまま書いてしまわないように）
 const ss = { get(k){ try { return sessionStorage.getItem('mq_'+k) || '' } catch(e){ return '' } }, set(k,v){ try { v ? sessionStorage.setItem('mq_'+k, v) : sessionStorage.removeItem('mq_'+k) } catch(e){} } };
 try { localStorage.removeItem('mq_name'); localStorage.removeItem('mq_pending') } catch(e){}   // 前の版の残りを消す
-const S = { code: ls.get('code') || old('code'), name: ss.get('name'), qs: [], aud: ls.get('aud') || 'all', tab: 'todo', ok: false };
+// Box の「★質問票をひらく」のリンクに入っているカギ（#k=…）。あれば、合言葉はいらない。読んだら、アドレスからは消す
+const linkKey = (() => { const m = /[#&]k=([^&]+)/.exec(location.hash || ''); if (!m) return ''; try { history.replaceState(null, '', location.pathname + location.search) } catch(e){} return decodeURIComponent(m[1]) })();
+if (linkKey) ls.set('code', linkKey);
+// 院内の少人数・短い期間の調査なので、合言葉は聞かない。このカギで入る（調査が終わったら、データベース側のカギを消して閉じる）
+const OPEN_KEY = 'RiL0r6lHhUhawMADLeyBTjE7';
+const S = { code: linkKey || OPEN_KEY, name: ss.get('name'), qs: [], aud: ls.get('aud') || 'all', tab: 'todo', ok: false };
 let pend = {};
 function loadPend(){ pend = {}; try { pend = JSON.parse(ls.get('pending_' + S.name) || '{}') } catch(e){} }   // まだサーバーに届いていない答え（書きかけもふくむ）
 const $ = (s, el = document) => el.querySelector(s);
@@ -80,22 +85,24 @@ function normName(v){ return String(v || '').replace(/[\s　]+/g, '').replace(/[
 let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2500) }
 
 // ================= はじめの画面 =================
-function startView(msg){
+function startView(msg, needCode){
+  if (!S.code) needCode = true;
   app.innerHTML = `<h1>📝 マニュアルの質問票</h1>
   <div class="box">
     <div>院内マニュアルを直しています。「今、実際にどうしているか」が分からない所を、教えてください。<br>
     自分の仕事の質問だけで、かまいません。分からない質問は、とばしてください。<br>
     答えは、<b>「保存」を押したとき</b>と、<b>1分ごとに自動で</b>保存されます。途中でやめても大丈夫です。</div>
-    <label class="t" for="code">① 合言葉</label>
-    <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.code)}" placeholder="お知らせした合言葉">
-    <label class="t" for="name">② お名前</label>
+    ${needCode ? `<label class="t" for="code">合言葉</label>
+    <div style="font-size:.95rem;margin-bottom:6px"></div>
+    <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" value="" placeholder="お知らせした合言葉">` : ''}
+    <label class="t" for="name">お名前</label>
     <div style="font-size:.95rem;margin-bottom:6px">ひらがなでフルネームを入れてください。</div>
     <input type="text" id="name" autocomplete="off" value="${esc(S.name)}" placeholder="例：ふくみみ はなこ">
     <div class="err" id="err">${esc(msg || '')}</div>
     <button class="btn" id="go">はじめる</button>
   </div>`;
   $('#go').onclick = async () => {
-    const code = $('#code').value.trim(), nm = normName($('#name').value);
+    const code = $('#code') ? $('#code').value.trim() : S.code, nm = normName($('#name').value);
     $('#err').textContent = '';
     if (!code) { $('#err').textContent = '合言葉を入れてください。'; return }
     if (!nm) { $('#err').textContent = 'お名前を、ひらがなでフルネームで入れてください。'; return }
@@ -107,7 +114,7 @@ function startView(msg){
 async function load(){
   app.innerHTML = '<div class="box">質問を読みこんでいます…</div>';
   const { data, error } = await db.rpc('mq_list', { p_code: S.code, p_reviewer: S.name });
-  if (error) return startView(error.message.includes('合言葉') ? '合言葉がちがいます。もう一度たしかめてください。' : '通信できませんでした。電波のよいところで、もう一度押してください。');
+  if (error) { const bad = error.message.includes('合言葉'); if (bad) { S.code = '' } return startView(bad ? 'この質問票は、もう閉じています。' : '通信できませんでした。少し待って、もう一度押してください。', bad) }
   S.ok = true; loadPend();
   S.qs = data.map((q) => { const p = pend[q.no]; const m = q.mine || {}; return { ...q, body: p ? p.body : (m.body || ''), saved: m.body || '', at: m.at } });
   listView(); flush();
