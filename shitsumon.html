@@ -23,7 +23,7 @@ textarea::placeholder{color:#9aa3a0}
 .err{color:var(--ng);font-weight:700;margin-top:10px}
 .bar{background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800}
 .bar .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.bar .who{font-size:16px}.bar .cnt{font-size:15px;white-space:nowrap}
+.bar .who{font-size:16px}.bar .chg{font:inherit;font-size:13px;font-weight:700;margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}.bar .cnt{font-size:15px;white-space:nowrap}
 .prog{height:8px;background:#fff;border-radius:4px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:#3fb27f;transition:width .3s}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tabs button{flex:1 1 auto;font:inherit;font-size:15px;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--fg);cursor:pointer;white-space:nowrap}
@@ -65,8 +65,12 @@ const db = supabase.createClient('https://hwctwbnzjjdllqsmlvqm.supabase.co','eyJ
 const AUTO_MS = 60000;   // 1分ごとに自動で保存する
 const ls = { get(k){ try { return localStorage.getItem('mq_'+k) || '' } catch(e){ return '' } }, set(k,v){ try { localStorage.setItem('mq_'+k, v) } catch(e){} } };
 const old = (k) => { try { return localStorage.getItem('kosei_'+k) || localStorage.getItem('tensaku_'+k) || '' } catch(e){ return '' } };
-const S = { code: ls.get('code') || old('code'), name: ls.get('name') || old('name'), qs: [], aud: ls.get('aud') || 'all', tab: 'todo', ok: false };
-let pend = {}; try { pend = JSON.parse(ls.get('pending') || '{}') } catch(e){}   // まだサーバーに届いていない答え（書きかけもふくむ）
+// 名前は、タブを閉じたら忘れる（院内の共用パソコンで、前の人の名前のまま書いてしまわないように）
+const ss = { get(k){ try { return sessionStorage.getItem('mq_'+k) || '' } catch(e){ return '' } }, set(k,v){ try { v ? sessionStorage.setItem('mq_'+k, v) : sessionStorage.removeItem('mq_'+k) } catch(e){} } };
+try { localStorage.removeItem('mq_name'); localStorage.removeItem('mq_pending') } catch(e){}   // 前の版の残りを消す
+const S = { code: ls.get('code') || old('code'), name: ss.get('name'), qs: [], aud: ls.get('aud') || 'all', tab: 'todo', ok: false };
+let pend = {};
+function loadPend(){ pend = {}; try { pend = JSON.parse(ls.get('pending_' + S.name) || '{}') } catch(e){} }   // まだサーバーに届いていない答え（書きかけもふくむ）
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app = $('#app');
@@ -96,7 +100,7 @@ function startView(msg){
     if (!code) { $('#err').textContent = '合言葉を入れてください。'; return }
     if (!nm) { $('#err').textContent = 'お名前を、ひらがなでフルネームで入れてください。'; return }
     if (!/^[ぁ-ゟー]+$/.test(nm)) { $('#err').textContent = 'お名前は、ひらがなで入れてください（漢字やローマ字は使えません）。'; return }
-    S.code = code; S.name = nm; ls.set('code', code); ls.set('name', nm);
+    S.code = code; S.name = nm; ls.set('code', code); ss.set('name', nm);
     await load();
   };
 }
@@ -104,7 +108,7 @@ async function load(){
   app.innerHTML = '<div class="box">質問を読みこんでいます…</div>';
   const { data, error } = await db.rpc('mq_list', { p_code: S.code, p_reviewer: S.name });
   if (error) return startView(error.message.includes('合言葉') ? '合言葉がちがいます。もう一度たしかめてください。' : '通信できませんでした。電波のよいところで、もう一度押してください。');
-  S.ok = true;
+  S.ok = true; loadPend();
   S.qs = data.map((q) => { const p = pend[q.no]; const m = q.mine || {}; return { ...q, body: p ? p.body : (m.body || ''), saved: m.body || '', at: m.at } });
   listView(); flush();
 }
@@ -118,13 +122,14 @@ function listView(){
   const inAud = S.qs.filter((q) => S.aud === 'all' || q.aud === S.aud);
   const n = inAud.filter(answered).length, all = inAud.length;
   const shown = inAud.filter((q) => S.tab === 'all' || q._keep || (S.tab === 'todo' ? !answered(q) : (!answered(q) && !(q.others || []).length)));
-  app.innerHTML = `<div class="bar"><div class="row"><span class="who">${esc(S.name)} さん</span><span class="cnt" id="cnt">${n} / ${all} 問に答えました</span></div><div class="prog"><i id="pg" style="width:${all ? n / all * 100 : 0}%"></i></div></div>
+  app.innerHTML = `<div class="bar"><div class="row"><span class="who">${esc(S.name)} さん <button id="chg" class="chg">人を変える</button></span><span class="cnt" id="cnt">${n} / ${all} 問に答えました</span></div><div class="prog"><i id="pg" style="width:${all ? n / all * 100 : 0}%"></i></div></div>
   <div class="box" style="font-size:.95rem">「今、実際にどうしているか」を、そのまま書いてください。マニュアルに書いてあることと、ちがっていても、かまいません。<br>
   患者さんの名前や、スタッフの名前は、書かないでください。</div>
   <div class="lab">だれへの質問か</div>
   <div class="tabs" id="auds"><button data-a="all" class="${S.aud === 'all' ? 'on' : ''}">全部（${S.qs.length}）</button>${auds.map((a) => `<button data-a="${esc(a)}" class="${S.aud === a ? 'on' : ''}">${esc(a)}（${S.qs.filter((q) => q.aud === a).length}）</button>`).join('')}</div>
   <div class="tabs" id="tabs"><button data-t="todo" class="${S.tab === 'todo' ? 'on' : ''}">自分がまだ</button><button data-t="none" class="${S.tab === 'none' ? 'on' : ''}">だれも答えていない</button><button data-t="all" class="${S.tab === 'all' ? 'on' : ''}">すべて</button></div>
   ${shown.map(card).join('') || '<div class="box empty">🎉 ここには、まだの質問はありません。ありがとうございました！<br>「すべて」で、答えを見直せます。</div>'}`;
+  $('#chg').onclick = changeUser;
   app.querySelectorAll('#auds button').forEach((b) => b.onclick = () => { collect(); S.aud = b.dataset.a; ls.set('aud', S.aud); S.qs.forEach((q) => delete q._keep); listView(); scrollTo(0, 0) });
   app.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { collect(); S.tab = b.dataset.t; S.qs.forEach((q) => delete q._keep); listView(); scrollTo(0, 0) });
   app.querySelectorAll('.q').forEach(bind);
@@ -176,7 +181,7 @@ function bind(el){
 function collect(){ app.querySelectorAll('.q').forEach((el) => { const q = S.qs.find((x) => x.no === +el.dataset.no), ta = $('textarea', el); if (q && ta && ta.value !== (q.body || '')) { q.body = ta.value; stash(q) } }) }
 
 // ================= 保存（ボタン・1分ごとの自動・やり直しつき） =================
-function keep(){ ls.set('pending', JSON.stringify(pend)) }
+function keep(){ if (S.name) ls.set('pending_' + S.name, JSON.stringify(pend)) }
 // 書きかけを、この端末にも残す（電波がなくても、ページを閉じても消えないように）
 function stash(q){ if (dirty(q)) pend[q.no] = { body: q.body || '' }; else delete pend[q.no]; keep() }
 let busy = false;
@@ -208,6 +213,12 @@ addEventListener('online', () => flush());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { collect(); flush() } });
 addEventListener('pagehide', () => { collect(); flush() });
 
+// 別の人に変わる：書きかけを保存してから、名前を入れる画面にもどる
+async function changeUser(){
+  collect(); const f = await flush();
+  if (f && !confirm('まだ保存できていない答えがあります。このパソコンには残ります。人を変えますか？')) return;
+  S.ok = false; S.name = ''; ss.set('name', ''); pend = {}; S.qs = []; startView();
+}
 if (S.code && S.name) load(); else startView();
 </script>
 </body></html>
